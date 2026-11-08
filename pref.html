@@ -23,6 +23,13 @@
       font-size: 10.5px; background: rgba(0,0,0,0.06);
       padding: 1px 4px; border-radius: 3px;
     }
+    pre.cmd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px; line-height: 1.5; background: rgba(0,0,0,0.06);
+      padding: 8px; border-radius: 4px; margin: 6px 0;
+      white-space: pre-wrap; word-break: break-all;
+      user-select: all; -webkit-user-select: all;
+    }
   </style>
 </head>
 <body>
@@ -60,9 +67,17 @@
       关掉插件后，方向键仍等同于 IINA 原装的快进 / 快退。
     </p>
     <p class="help">
-      手动安装：把插件包内的 <code>input.conf</code> 拷贝到<br />
-      <code>~/Library/Application Support/com.colliderli.iina/input_conf/holdspeed.conf</code><br />
-      然后在 IINA「设置 → 快捷键 → 输入配置」里选择 <code>holdspeed</code>，重启 IINA。
+      一条命令装好（在「终端」里粘贴执行，然后重启 IINA）：
+    </p>
+    <pre class="cmd">mkdir -p "$HOME/Library/Application Support/com.colliderli.iina/input_conf" &amp;&amp; curl -fL "https://raw.githubusercontent.com/zhuiyi3141/iina-hold-to-boost-speed/main/input.conf" -o "$HOME/Library/Application Support/com.colliderli.iina/input_conf/holdspeed.conf" &amp;&amp; defaults write com.colliderli.iina currentInputConfigName -string "holdspeed"</pre>
+    <p class="help">
+      没有网络时，改用插件包内自带的 <code>input.conf</code>（.iinaplgz 本质是 zip）：<br />
+      <code>PKG=$(ls -t ~/Downloads/hold-to-boost-speed-*.iinaplgz | head -1)</code><br />
+      <code>unzip -p "$PKG" input.conf &gt; "$HOME/Library/Application Support/com.colliderli.iina/input_conf/holdspeed.conf"</code>
+    </p>
+    <p class="help">
+      装完可以这样确认：
+      <code>defaults read com.colliderli.iina currentInputConfigName</code> 应输出 <code>holdspeed</code>。
     </p>
   </div>
 </body>

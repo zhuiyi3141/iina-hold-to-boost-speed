@@ -38,7 +38,7 @@ IINA 自带的方向键只能固定 ±5 秒跳转，倍速得用 `⌘]` 手动�
 1. 到 [Releases](../../releases) 下载最新的 `hold-to-boost-speed-x.y.z.iinaplgz`
 2. 打开 IINA → 菜单栏 **插件 → 显示插件面板**
 3. 点 **安装本地插件…**，选中刚下载的文件
-4. 按下面的「**必做：安装配套输入配置**」操作一次
+4. 按下面的「**必做：安装配套输入配置**」→ 用**方式 A** 或**方式 B** 操作一次
 
 ### 方式二：从源码
 
@@ -54,14 +54,56 @@ cd iina-hold-to-boost-speed
 
 > ⚠️ 不做这一步，插件**不会工作**，而且不会有任何报错。这是本插件唯一需要手动操作的地方。
 
+选一种方式，复制粘贴执行，然后**重启 IINA** 即可。
+
+### 方式 A：一条命令（从 Releases 安装的用户用这个）
+
+不需要下载源码、不需要进任何目录：
+
 ```bash
-cp input.conf ~/Library/Application\ Support/com.colliderli.iina/input_conf/holdspeed.conf
+mkdir -p "$HOME/Library/Application Support/com.colliderli.iina/input_conf" \
+&& curl -fL \
+     "https://raw.githubusercontent.com/zhuiyi3141/iina-hold-to-boost-speed/main/input.conf" \
+     -o "$HOME/Library/Application Support/com.colliderli.iina/input_conf/holdspeed.conf" \
+&& defaults write com.colliderli.iina currentInputConfigName -string "holdspeed"
+```
+
+> `mkdir -p` 不能省：全新安装的 IINA 可能还没有 `input_conf` 目录。
+
+### 方式 B：离线，从刚下载的 `.iinaplgz` 里取（不需要网络）
+
+`.iinaplgz` 本质是个 zip，`input.conf` 就在里面。把第一行的路径换成你实际下载的位置（通常在 `~/Downloads`），版本号不用改，`*` 会自己匹配：
+
+```bash
+PKG=$(ls -t "$HOME/Downloads"/hold-to-boost-speed-*.iinaplgz | head -1)
+mkdir -p "$HOME/Library/Application Support/com.colliderli.iina/input_conf" \
+&& unzip -p "$PKG" input.conf \
+     > "$HOME/Library/Application Support/com.colliderli.iina/input_conf/holdspeed.conf" \
+&& defaults write com.colliderli.iina currentInputConfigName -string "holdspeed"
+```
+
+### 方式 C：从源码安装的用户
+
+在**仓库根目录**下执行（`git clone` 之后 `cd` 进去的那个目录），把 `input.conf` 拷过去：
+
+```bash
+mkdir -p "$HOME/Library/Application Support/com.colliderli.iina/input_conf"
+cp input.conf "$HOME/Library/Application Support/com.colliderli.iina/input_conf/holdspeed.conf"
 defaults write com.colliderli.iina currentInputConfigName -string "holdspeed"
 ```
 
-然后**重启 IINA**。
+> 这条命令只有在当前目录**就是仓库根目录**时才有效。在别处执行会报 `cp: input.conf: No such file or directory` —— 这也正是早期版本 README 的问题，现在不再把这种方式当作主要推荐。
 
-也可以手动操作：IINA → 设置 → 快捷键 → 输入配置 → 选择 `holdspeed`。
+### 怎么确认装好了
+
+```bash
+ls -l "$HOME/Library/Application Support/com.colliderli.iina/input_conf/holdspeed.conf"
+defaults read com.colliderli.iina currentInputConfigName
+```
+
+第一条要看到一个 4～5 KB 的文件（大约 78 条绑定），第二条要输出 `holdspeed`。
+
+也可以纯手动操作：IINA → 设置 → 快捷键 → 输入配置 → 选择 `holdspeed`。
 
 ### 为什么需要它
 
@@ -199,6 +241,8 @@ UP RIGHT → restore RIGHT -> 1x
 [MIT](LICENSE)
 
 最初基于 [TheSunset/iina-plugin-hold-speed](https://github.com/TheSunset/iina-plugin-hold-speed) 的思路（单键 + 单倍速）改造而成，现已重写为双键独立倍速 + 输入配置联动方案。
+
+安装文档的改进来自 [@KennyXiang](https://github.com/KennyXiang) 在 [#1](https://github.com/zhuiyi3141/iina-hold-to-boost-speed/issues/1) 里的反馈——他指出了「按 README 拷 `input.conf` 会失败」这个问题，并给出了从 raw 地址直接拉取的解法。
 
 ---
 
